@@ -9,9 +9,11 @@ from src import app as app_module
 @pytest.fixture(autouse=True)
 def restore_activities():
     original_activities = deepcopy(app_module.activities)
-    yield
-    app_module.activities.clear()
-    app_module.activities.update(original_activities)
+    try:
+        yield
+    finally:
+        app_module.activities.clear()
+        app_module.activities.update(original_activities)
 
 
 @pytest.fixture
@@ -41,7 +43,10 @@ def test_signup_adds_participant(client):
     assert response.json() == {
         "message": "Signed up new.student@mergington.edu for Chess Club"
     }
-    assert "new.student@mergington.edu" in app_module.activities["Chess Club"]["participants"]
+    assert (
+        "new.student@mergington.edu"
+        in app_module.activities["Chess Club"]["participants"]
+    )
 
 
 def test_signup_rejects_duplicate_participant(client):
@@ -74,7 +79,10 @@ def test_unregister_removes_participant(client):
     assert response.json() == {
         "message": "Unregistered michael@mergington.edu from Chess Club"
     }
-    assert "michael@mergington.edu" not in app_module.activities["Chess Club"]["participants"]
+    assert (
+        "michael@mergington.edu"
+        not in app_module.activities["Chess Club"]["participants"]
+    )
 
 
 def test_unregister_rejects_unknown_activity(client):
